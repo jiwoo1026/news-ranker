@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>뉴스 분석기</title>
+</head>
+<body>
+  <h2>뉴스 10개 중요도 분석</h2>
+  <button id="btn">분석 실행</button>
+
+  <table border="1" cellpadding="8" style="margin-top:12px; border-collapse:collapse;">
+    <thead>
+      <tr>
+        <th>순위</th>
+        <th>기사명</th>
+        <th>이유</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <pre id="err" style="color:red;"></pre>
+
+  <script>
+    const btn = document.getElementById("btn");
+    const tbody = document.getElementById("tbody");
+    const err = document.getElementById("err");
+
+    btn.onclick = async () => {
+      err.textContent = "";
+      tbody.innerHTML = "<tr><td colspan='3'>분석중...</td></tr>";
+
+      try {
+        const res = await fetch("/analyze", { method: "POST" });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(JSON.stringify(data, null, 2));
+        }
+
+        tbody.innerHTML = "";
+        for (const row of data.results) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${row.rank}</td>
+            <td>${row.title}</td>
+            <td>${row.reason}</td>
+          `;
+          tbody.appendChild(tr);
+        }
+      } catch (e) {
+        tbody.innerHTML = "";
+        err.textContent = String(e);
+      }
+    };
+  </script>
+</body>
+</html>
